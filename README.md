@@ -20,15 +20,41 @@ The Instruct file is the wrong default for SFT. Mistral hosted fine-tuning jobs 
 ## Architecture
 
 ```mermaid
-flowchart LR
-  userNode[Analyst]
-  apiNode[Local API]
-  clfNode[E01 TF-IDF]
-  ragNode[Lexical retrieval]
-  humanNode[Human approver]
-  userNode --> apiNode --> clfNode
+---
+config:
+  look: handDrawn
+  theme: neutral
+---
+flowchart TB
+  analystNode[Analyst]
+  approverNode[Human approver]
+  apiNode[FastAPI port 8772]
+
+  subgraph localBand[LOCAL_TEST measured]
+    benchNode[EnterpriseAssistBench seed 53]
+    clfNode[E01 TF-IDF logistic regression]
+    ragNode[Lexical retrieval]
+    storeNode[SQLite governance]
+  end
+
+  subgraph gpuBand[GPU_TRAIN_SERVE not-run]
+    baseNode[Ministral 3B Base BF16]
+    loraNode[LoRA QLoRA TRL]
+    vllmNode[vLLM serve]
+    cudaNode[CUDA gate]
+  end
+
+  analystNode --> apiNode
+  approverNode --> apiNode
+  apiNode --> clfNode
   apiNode --> ragNode
-  apiNode --> humanNode
+  apiNode --> storeNode
+  benchNode --> clfNode
+  benchNode --> ragNode
+  storeNode -->|pending_approval| approverNode
+  cudaNode -.->|blocked Iris Xe| loraNode
+  baseNode -.-> loraNode
+  loraNode -.-> vllmNode
 ```
 
 ## Quick start
