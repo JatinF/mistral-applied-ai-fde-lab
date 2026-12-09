@@ -19,43 +19,9 @@ The Instruct file is the wrong default for SFT. Mistral hosted fine-tuning jobs 
 
 ## Architecture
 
-```mermaid
----
-config:
-  look: handDrawn
-  theme: neutral
----
-flowchart TB
-  analystNode[Analyst]
-  approverNode[Human approver]
-  apiNode[FastAPI port 8772]
+![Enterprise assist lab: analyst and approver, the FastAPI service, the locally measured benchmark, classifier, retrieval and governance, and the CUDA train-and-serve path.](docs/diagrams/sketch-architecture.svg)
 
-  subgraph localBand[LOCAL_TEST measured]
-    benchNode[EnterpriseAssistBench seed 53]
-    clfNode[E01 TF-IDF logistic regression]
-    ragNode[Lexical retrieval]
-    storeNode[SQLite governance]
-  end
-
-  subgraph gpuBand[GPU_TRAIN_SERVE not-run]
-    baseNode[Ministral 3B Base BF16]
-    loraNode[LoRA QLoRA TRL]
-    vllmNode[vLLM serve]
-    cudaNode[CUDA gate]
-  end
-
-  analystNode --> apiNode
-  approverNode --> apiNode
-  apiNode --> clfNode
-  apiNode --> ragNode
-  apiNode --> storeNode
-  benchNode --> clfNode
-  benchNode --> ragNode
-  storeNode -->|pending_approval| approverNode
-  cudaNode -.->|blocked Iris Xe| loraNode
-  baseNode -.-> loraNode
-  loraNode -.-> vllmNode
-```
+![Experiments E01 to E10: which ran on this workstation and which need Ministral weights on a CUDA GPU or the Mistral API.](docs/diagrams/sketch-experiments.svg)
 
 ## Quick start
 
