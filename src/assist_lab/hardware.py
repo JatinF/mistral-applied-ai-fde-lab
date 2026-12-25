@@ -88,7 +88,7 @@ def _memory_kb() -> dict:
 
         stat = MEMORYSTATUSEX()
         stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
-        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))  # type: ignore[attr-defined,unused-ignore]
         return {"total": stat.ullTotalPhys // 1024, "free": stat.ullAvailPhys // 1024}
     except (OSError, AttributeError, ValueError):
         return {"total": None, "free": None}
